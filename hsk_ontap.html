@@ -559,6 +559,37 @@ main{margin-top:calc(var(--header-h) + var(--tab-h));padding:24px 20px;max-width
 .fc-speak-btn:hover{border-color:var(--primary);background:var(--primary-bg);color:var(--primary)}
 .fc-speak-btn.speaking{border-color:var(--primary);background:var(--primary-bg);color:var(--primary);animation:speakPulse .8s ease-in-out infinite}
 @keyframes speakPulse{0%,100%{transform:scale(1);box-shadow:none}50%{transform:scale(1.05);box-shadow:0 0 0 4px rgba(21,101,192,.15)}}
+
+/* ===== GIÁO TRÌNH ===== */
+.tb-books{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tb-book-btn{flex:1;min-width:220px;text-align:left;padding:12px 16px;border:2px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer;color:var(--text)}
+.tb-book-btn.active{border-color:var(--primary);background:var(--primary-bg)}
+.tb-book-btn b{display:block;font-size:1.05rem}.tb-book-btn span{font-size:.75rem;color:var(--text2)}
+.tb-note{font-size:.8rem;color:var(--text2);background:var(--surface2);border-radius:10px;padding:10px 14px;margin-bottom:14px;line-height:1.5}
+.tb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s}
+.tb-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tb-card-num{font-size:.68rem;font-weight:700;color:var(--primary);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.tb-card-zh{font-size:1.15rem;font-weight:700;margin-bottom:2px}
+.tb-card-vn{font-size:.8rem;color:var(--text2);margin-bottom:10px}
+.tb-bar{height:7px;border-radius:4px;background:var(--surface2);overflow:hidden;margin:6px 0}
+.tb-bar>i{display:block;height:100%;background:#27AE60}
+.tb-stat{font-size:.74rem;color:var(--text2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tb-back{background:none;border:1px solid var(--border2);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--text);margin-bottom:12px}
+.tb-h{font-size:1.3rem;margin:0 0 2px}.tb-hv{color:var(--text2);font-size:.9rem;margin-bottom:12px}
+.tb-sec{font-size:.85rem;font-weight:700;margin:18px 0 8px;color:var(--text)}
+.tb-gram{display:flex;flex-direction:column;gap:6px}
+.tb-gi{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:.85rem;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tb-gi a{font-size:.75rem;color:var(--primary);cursor:pointer;white-space:nowrap}
+.tb-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tb-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.tb-w{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.tb-w.done{border-left:4px solid #27AE60}.tb-w.todo{border-left:4px solid #E67E22}
+.tb-w-zh{font-size:1.3rem;font-weight:700;min-width:62px;cursor:pointer}
+.tb-w-mid{flex:1;min-width:0}.tb-w-pin{font-size:.8rem;color:var(--red)}.tb-w-vn{font-size:.8rem;color:var(--text2)}
+.tb-w-tag{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;cursor:pointer}
+.tb-w-tag.done{background:#eafaf1;color:#1e8449}.tb-w-tag.todo{background:#fef5e7;color:#b9770e;cursor:default}
+.tb-w-k{font-size:.65rem;color:#1565C0;font-weight:700}
 </style>
 </head>
 <body>
@@ -583,6 +614,7 @@ main{margin-top:calc(var(--header-h) + var(--tab-h));padding:24px 20px;max-width
   <button class="tab-btn" data-tab="exercise" onclick="switchTab('exercise',this)">✍️ Bài Tập</button>
   <button class="tab-btn" data-tab="charpractice" onclick="switchTab('charpractice',this)">🖋 Luyện Chữ</button>
   <button class="tab-btn" data-tab="reading" onclick="switchTab('reading',this)">📄 Bài Đọc</button>
+  <button class="tab-btn" data-tab="textbook" onclick="switchTab('textbook',this)">📘 Giáo Trình</button>
 </nav>
 
 <main>
@@ -751,6 +783,12 @@ main{margin-top:calc(var(--header-h) + var(--tab-h));padding:24px 20px;max-width
   </div>
 </div>
 
+
+<!-- TAB: GIÁO TRÌNH -->
+<div class="tab-panel" id="tab-textbook">
+  <div id="tbList"></div>
+  <div id="tbDetail" style="display:none"></div>
+</div>
 </main>
 
 <script>
@@ -8165,6 +8203,7 @@ function switchTab(id,btn){
   if(id==='exercise')renderExercises();
   if(id==='charpractice')renderCharPractice();
   if(id==='reading')renderReadingList();
+  if(id==='textbook'){if(_tbLesson)tbRenderDetail();else renderTextbook();}
 }
 function toggleDark(){document.documentElement.toggleAttribute('data-dark')}
 function shuffleVocab(){
@@ -9918,6 +9957,117 @@ const READING_PASSAGES = [
   {id:43,zhTitle:"丢三落四的我",title:"Tôi hay quên trước quên sau",count:218,paras:["以前我做任何事情总是丢三落四。每天出门，我把手机和钥匙放在口袋里，如果不小心，很容易弄丢。有一次我发现手机怎么也找不到，后来才想起来落在公司的会议室里了。", "老板常常批评我。我也知道，如果一个人对工作的重视程度太少，就很容易出现错误。现在我开始认真起来，努力减少错误。", "冬天天气很冷，无论去哪儿，我都穿厚大衣，这样不但可以保暖，而且可以防止感冒。我还把旧衣服丢掉了。", "我的朋友是一个球迷，表面上看起来很冷静，可是实际上看比赛的时候非常激动。无论比赛在哪里举行，他都想办法去看，为喜欢的球队加油。"]},
   {id:44,zhTitle:"游泳锦标赛",title:"Giải vô địch bơi lội",count:202,paras:["下个月我们城市会举行游泳锦标赛，最近地铁站里贴了很多海报。我们俱乐部的每个成员都非常努力，希望可以取得好成绩。", "在准备比赛期间，白天我上课，晚上去练习。我的专业不是游泳，但是我像别人一样认真。", "比赛那天，观众们大声欢呼，有的人甚至激动得发狂。我们虽然没有得到最好的成绩，但是大家都没有放弃，这种精神让观众很感动。", "老师平时很冷静，他也承认我们的表现很出色，说我们都很优秀。", "比赛以后，我们去了城市里的一条老街。这里白天很普通，可是一到晚上，整条街完全变化了。"]}
 ];
+
+const TEXTBOOK = {
+  books:[
+    {id:"han2",name:"Hán 2",sub:"Giáo trình Hán ngữ (bản cải tiến) · Tập 1 – Quyển 2 · Bài 16–30"},
+    {id:"han3",name:"Hán 3",sub:"Giáo trình Hán ngữ (bản cải tiến) · Tập 2 – Quyển 1 · Bài 1–10"}
+  ],
+  lessons:[{"b": "han3", "n": 1, "zh": "我比你更喜欢音乐", "vn": "Tôi thích âm nhạc hơn anh", "w": "变化 暑假 还 比 人口 最 城市 增加 建筑 过去 变 更 漂亮 冬天 暖和 可是 暖气 天气 预报 气温 高 度 屋子 感觉 家庭 旅馆 饭店 迷 光 也许 古典 现代 世界 名曲 民歌 流行 歌曲 年轻 歌词 有些 遥远", "g": [{"t": "Câu so sánh 比 (比较句)", "k": "比 — So sánh hơn"}, {"t": "Bổ ngữ số lượng (数量补语)", "k": ""}, {"t": "Câu cảm thán (感叹句)", "k": ""}]}, {"b": "han3", "n": 2, "zh": "我们那儿的冬天跟北京一样冷", "vn": "Mùa đông ở chỗ chúng tôi lạnh như ở Bắc Kinh", "w": "国家 一样 时差 夜 季节 春天 夏天 秋天 热 冷 刮风 风 下雪 雪 下雨 不但……而且…… 得 分 听写 周末 出去 历史 产生 画册 研究 只是 老 改革 开放 一切", "g": [{"t": "跟……一样 / 不一样 — so sánh ngang bằng", "k": "跟/和/像"}, {"t": "不但……而且……", "k": ""}]}, {"b": "han3", "n": 3, "zh": "冬天快要到了", "vn": "Mùa đông sắp đến rồi", "w": "爱 滑冰 滑雪 家乡 有名 风景 区 旅游 尤其 凉快 避暑 人家 靠 经营 发财 树叶 落 红叶 捡 着急 着呢 表 坏 哎呀 停 该 电池 迟到 好事 坏事 啦 母亲 父亲 地 结婚 离婚 未婚夫 未婚妻 将来 这样 那样", "g": [{"t": "Trợ từ ngữ khí 了 (2): biểu thị sự thay đổi", "k": ""}, {"t": "Hành động sắp xảy ra: 快/要/快要……了", "k": ""}, {"t": "Trạng ngữ và trợ từ kết cấu 地", "k": "Trạng từ + 地"}, {"t": "着呢 — nhấn mạnh mức độ", "k": "着呢"}, {"t": "该……了", "k": "该…了"}]}, {"b": "han3", "n": 4, "zh": "快上来吧，要开车了", "vn": "Lên mau đi, xe sắp chạy rồi", "w": "送 开会 教学 研讨会 经过 向 问好 捎 过去 过来 门口 辛苦 麻烦 趟 爱人 办事 马上 慢 展览馆 展览 上来 开车 照相 座位 注意 出土 文物 大约 要求 声 清楚 师傅 大使馆 大使", "g": [{"t": "Xin chào hỏi: 向……问好", "k": "向…问好"}, {"t": "V + 来 / V + 去 (bổ ngữ xu hướng)", "k": "Bổ ngữ xu hướng đơn"}]}, {"b": "han3", "n": 5, "zh": "我听过钢琴协奏曲《黄河》", "vn": "Tôi đã nghe bản hòa tấu piano “Hoàng Hà”", "w": "经历 过 住院 中医 苦 中成药 甜 摸 脉 药方 按摩 针灸 方法 治 扎针 细 曾经 好 烤鸭 烤 第 中餐 白薯 糖葫芦 糖 什么的 亲耳 钢琴 演奏 极了 小提琴 协奏曲 曲 好听 还 嘛", "g": [{"t": "V + 过 — đã từng (kinh nghiệm)", "k": "曾经"}, {"t": "Bổ ngữ động lượng (动量补语)", "k": ""}, {"t": "Số thứ tự: 第……", "k": ""}, {"t": "……极了", "k": "极了"}]}, {"b": "han3", "n": 6, "zh": "我是跟旅游团一起来的", "vn": "Tôi đến cùng đoàn du lịch", "w": "前天 后天 导游 研究生 打工 利用 假期 旅行社 组织 老板 需要 经常 收集 安排 帮助 帮 希望 铁路 风光 商量 故乡 自由 活动 互相 老外 呀 鼻子 头发 眼睛 声调", "g": [{"t": "是……的 — nhấn mạnh thời gian, nơi chốn, cách thức", "k": ""}, {"t": "互相、老外 (chú thích)", "k": ""}]}, {"b": "han3", "n": 7, "zh": "我的护照你找到了没有", "vn": "Hộ chiếu của tôi, bạn tìm thấy chưa", "w": "放 半天 着 签证 手提包 交 好好儿 大衣 口袋 丢三落四 丢 落 发现 球迷 可 程度 为了 正常 承认 发狂 锦标赛 期间 像 生病 白天 精神 贴 通知 暂停 营业 够 算 多的是 亲眼 世界杯 准 辞职 最后 成 佩服 棒", "g": [{"t": "Câu chủ-vị làm vị ngữ (2)", "k": ""}, {"t": "Bổ ngữ kết quả: 在、着(zháo)、好、成", "k": "Bổ ngữ kết quả"}]}, {"b": "han3", "n": 8, "zh": "我的眼镜摔坏了", "vn": "Kính của tôi bị ngã vỡ rồi", "w": "照 洗 闭 油画 放大 倍 公分 差一点儿 碰 起 事故 整 眼镜 别提了 倒霉 摔跤 摔 地上 上班 下班 保证 遵守 规则 造成 拥挤 主要 原因 之一 引起 赶快 发展", "g": [{"t": "Câu bị động 被 (被动句)", "k": ""}, {"t": "Lặp lượng từ (量词重叠)", "k": ""}, {"t": "一年比一年……", "k": "比 — So sánh hơn"}, {"t": "差(一)点儿 — suýt nữa", "k": ""}]}, {"b": "han3", "n": 9, "zh": "钥匙忘拔下来了", "vn": "Quên rút chìa khóa ra rồi", "w": "图书城 图书 进去 各种各样 各 样 兴奋 书架 下来 抽 挑 选 小说 回去 除了……以外 于是 音像 这里 那里 根据 拍 盒 下 学期 纸箱 纸 饭馆 盘 累 困 电梯 维修 修 楼梯 只好 提 步 钥匙 却 忽然 想起来 起来 插 拔 哭笑不得", "g": [{"t": "Bổ ngữ xu hướng kép (复合趋向补语): 下来、进去、回去……", "k": "Bổ ngữ xu hướng đơn"}, {"t": "除了……以外", "k": ""}]}, {"b": "han3", "n": 10, "zh": "会议厅的门开着呢", "vn": "Cửa phòng hội nghị đang mở", "w": "会议厅 厅 中心 服务员 长 个子 左右 戴 着 副 穿 西服 裙子 干 主持人 主持 小伙子 扛 摄像机 麦克风 讲话 墙 喜 婚礼 热闹 挂 灯笼 摆 新娘 棉袄 新郎 帅 领带 热情 客人 倒 不停 气氛", "g": [{"t": "V + 着 — trạng thái tiếp diễn", "k": ""}, {"t": "Phân biệt 了 / 着 / 过", "k": ""}]}, {"b": "han2", "n": 16, "zh": "你常去图书馆吗", "vn": "Bạn có thường đến thư viện không", "w": "现在 跟 一起 咱们 走 常常 有时候 时候 借 上网 网 查 资料 总是 安静 晚上 复习 课文 预习 生词 或者 练习 聊天儿 收发 收 发 伊妹儿 电影 电视剧 电视 休息 宿舍 公园 超市 东西", "g": [{"t": "Từ chỉ thời gian làm trạng ngữ", "k": ""}, {"t": "还是 và 或者", "k": ""}]}, {"b": "han2", "n": 17, "zh": "他在做什么呢", "vn": "Anh ấy đang làm gì thế", "w": "在 出来 来 正在 正 音乐 没有 录音 事 书店 想 汉英 坐 挤 骑 行 门 课 综合 口语 听力 阅读 文化 体育 教", "g": [{"t": "正在 / 在 / 呢 — hành động đang diễn ra", "k": "在 / 正"}, {"t": "Câu hai tân ngữ (双宾语句)", "k": ""}, {"t": "怎么 + V — hỏi cách thức", "k": "怎么"}]}, {"b": "han2", "n": 18, "zh": "我去邮局寄包裹", "vn": "Tôi đến bưu điện gửi bưu kiện", "w": "包裹 顺便 替 邮票 份 青年 报 报纸 拿 不用 用 旅行 代表 团 参观 当 翻译 飞机 飞 火车 回来 办 帮 浇 花 没问题 问题", "g": [{"t": "Câu liên động: 去…… + V", "k": ""}, {"t": "顺便、替……（买）", "k": ""}]}, {"b": "han2", "n": 19, "zh": "可以试试吗", "vn": "Có thể thử được không", "w": "羽绒服 又……又…… 便宜 长 短 一点儿 深 浅 试 可以 当然 肥 胖 瘦 合适 好看 种 打折", "g": [{"t": "Lặp động từ (动词重叠)", "k": "动词重叠"}, {"t": "又……又……", "k": "又…又…"}, {"t": "一点儿 và 有一点儿", "k": "一点儿 vs 有点儿"}]}, {"b": "han2", "n": 20, "zh": "祝你生日快乐", "vn": "Chúc bạn sinh nhật vui vẻ", "w": "年 今年 明年 去年 后年 毕业 多 多大 岁 属 狗 月 号 生日 正好 打算 过 准备 举行 晚会 参加 时间 点钟 就 一定 祝 快乐", "g": [{"t": "Câu vị ngữ danh từ (名词谓语句)", "k": ""}, {"t": "Năm – tháng – ngày", "k": ""}, {"t": "属 + con giáp", "k": ""}, {"t": "就 — ngay, chính", "k": "就 (jiù)"}]}, {"b": "han2", "n": 21, "zh": "我们明天七点一刻出发", "vn": "Chúng ta 7 giờ 15 phút sáng mai xuất phát", "w": "每 早上 半 起床 床 早饭 午饭 晚饭 以后 差 分钟 上课 节 教室 操场 锻炼 洗澡 洗 然后 睡觉 爬 们 山 年级 出发 前 集合 刻 上车 下车 准时 带", "g": [{"t": "Giờ giấc: 点、刻、分、差", "k": ""}, {"t": "以后 / 然后", "k": "以前 / 以后"}]}, {"b": "han2", "n": 22, "zh": "我打算请老师教京剧", "vn": "Tôi định mời thầy dạy Kinh kịch", "w": "叫 让 大家 谈 自己 爱好 京剧 喜欢 非常 唱 玩 电脑 下课 感到 心情 愉快 业余 以前 就 对 书法 特别 感兴趣 兴趣 派 高兴 画 画儿", "g": [{"t": "以前 và 以后", "k": "以前 / 以后"}, {"t": "让 / 叫 — nhờ, bảo", "k": "让/叫"}, {"t": "对……感兴趣", "k": "对…感兴趣"}]}, {"b": "han2", "n": 23, "zh": "学校里边有邮局吗", "vn": "Trong trường có bưu điện không", "w": "东边 西边 南边 北边 前边 后边 左边 右边 里边 外边 上边 下边 离 远 近 地方 足球场 足球 劳驾 打听 博物馆 和平 广场 中间 从 到 米 一直 红绿灯 灯 往 左 右 拐 马路 路 座 白色", "g": [{"t": "Từ phương vị (方位词)", "k": ""}, {"t": "Câu tồn tại: 有 / 在 / 是", "k": ""}, {"t": "Giới từ 离、从、往", "k": "往"}]}, {"b": "han2", "n": 24, "zh": "我想学太极拳", "vn": "Tôi muốn học Thái cực quyền", "w": "会 打 太极拳 听说 下 报名 开始 能 再 遍 懂 舒服 意思 次 小时 请假 头疼 头 疼 发烧 可能 了 咳嗽 感冒 看病 病", "g": [{"t": "Động từ năng nguyện (能愿动词): 会、能、可以", "k": "能 vs 可以"}, {"t": "Hỏi nguyên nhân: 为什么", "k": ""}, {"t": "再 + V — lặp lại", "k": "再 vs 又"}]}, {"b": "han2", "n": 25, "zh": "她学得很好", "vn": "Cô ấy học rất giỏi", "w": "电视台 台 表演 节目 愿意 为什么 得 不错 错 进步 水平 提高 快 哪里 准 流利 努力 认真 看 为 这么 那么 早 运动 跑步 跑 篮球 球 刚才 可以 坚持 因为 晚", "g": [{"t": "Bổ ngữ trạng thái: V + 得 + ADJ", "k": "V + 得"}, {"t": "哪里 — khiêm tốn từ chối lời khen", "k": ""}]}, {"b": "han2", "n": 26, "zh": "田芳去哪儿了", "vn": "Điền Phương đi đâu rồi", "w": "喂 阿姨 中学 出国 出 打电话 关机 关 对了 忘 开机 开 又 响 接 踢 比赛 队 输 赢 比 祝贺 哎 上 托福 已经 考 陪", "g": [{"t": "Trợ từ ngữ khí 了 (1): sự việc đã xảy ra", "k": ""}, {"t": "再 và 又", "k": "再 vs 又"}, {"t": "不是……吗? — câu hỏi phản vấn", "k": ""}]}, {"b": "han2", "n": 27, "zh": "玛丽哭了", "vn": "Mary khóc rồi", "w": "了 病人 肚子 厉害 片 拉肚子 鱼 牛肉 化验 大便 小便 检查 结果 出来 得 肠炎 消化 开药 打针 后 哭 寂寞 所以 别 难过 礼堂 舞会 跳舞", "g": [{"t": "V + 了 — hành động hoàn thành", "k": "了 (A)"}, {"t": "因为……所以……", "k": "因为……所以"}, {"t": "别……了 — đừng……nữa", "k": ""}]}, {"b": "han2", "n": 28, "zh": "我吃了早饭就来了", "vn": "Tôi ăn sáng xong là đến ngay", "w": "租 套 房子 满意 有 周围 环境 乱 厨房 卧室 客厅 面积 层 平方米 上去 阳光 还是 才 妻子 情况 堵车 赶 要是 房租 虽然 真 条 河 交通 方便 站 公共汽车 车站 旁边 地铁 体育馆 附近", "g": [{"t": "就 và 才", "k": "就 (jiù)"}, {"t": "要是……(的话)，就……", "k": "如果……就"}, {"t": "虽然……但是……", "k": "虽然……但是"}]}, {"b": "han2", "n": 29, "zh": "我都做对了", "vn": "Tôi làm đúng hết rồi", "w": "考试 题 完 道 成绩 句子 干什么 干 看见 见 词 糟糕 成 回信 故事 有意思 页 笑 会话 念 答 办法 合上 上 听见 打开 作业 熟 再", "g": [{"t": "Bổ ngữ kết quả", "k": "Bổ ngữ kết quả"}, {"t": "Bổ ngữ kết quả: 上、成、到", "k": "Bổ ngữ kết quả"}, {"t": "Cụm chủ-vị làm định ngữ", "k": "[S+V+O]+的+N"}]}, {"b": "han2", "n": 30, "zh": "我来了两个多月了", "vn": "Tôi đến được hơn hai tháng rồi", "w": "生活 差不多 习惯 气候 干燥 干净 菜 油腻 牛奶 不过 课间 块 点心 从来 午觉 游泳 散步 功课 记住 记 一般 感谢 父母 机会 原来 延长 练 气功 好 不一定 钟头 效果 挺 好处 坏处 慢性病 高血压 失眠 必须 打鱼 晒", "g": [{"t": "Bổ ngữ thời lượng (时量补语)", "k": "Bổ ngữ thời lượng"}, {"t": "Số ước lượng (概数): 多、几、左右", "k": ""}, {"t": "Động từ ly hợp (离合动词)", "k": ""}]}],
+  gloss:{"一样": ["yíyàng", "giống nhau"], "一点儿": ["yìdiǎnr", "một chút"], "一起": ["yìqǐ", "cùng nhau"], "上": ["shàng", "lên"], "上边": ["shàngbian", "bên trên"], "下": ["xià", "sau, kỳ sau (下学期)"], "下来": ["xiàlái", "xuống (hướng về người nói)"], "下班": ["xià bān", "tan ca"], "下课": ["xià kè", "tan học"], "下边": ["xiàbian", "bên dưới"], "下雨": ["xià yǔ", "mưa, trời mưa"], "不但……而且……": ["búdàn…érqiě…", "không những… mà còn…"], "不停": ["bù tíng", "không ngừng"], "不用": ["búyòng", "không cần"], "世界杯": ["shìjièbēi", "World Cup"], "东西": ["dōngxi", "đồ, vật"], "东边": ["dōngbian", "phía đông"], "个子": ["gèzi", "vóc dáng, chiều cao"], "中心": ["zhōngxīn", "trung tâm"], "为": ["wèi", "vì, cho"], "为什么": ["wèishénme", "tại sao"], "主持": ["zhǔchí", "chủ trì, dẫn"], "主持人": ["zhǔchírén", "người dẫn chương trình, MC"], "主要": ["zhǔyào", "chủ yếu"], "之一": ["zhī yī", "một trong những"], "书架": ["shūjià", "giá sách"], "了": ["le", "rồi (trợ từ)"], "事": ["shì", "việc"], "于是": ["yúshì", "thế là"], "亲眼": ["qīnyǎn", "tận mắt"], "什么的": ["shénmede", "… vân vân"], "今年": ["jīnnián", "năm nay"], "从": ["cóng", "từ"], "们": ["men", "những, các (hậu tố số nhiều)"], "份": ["fèn", "phần, suất (lượng từ)"], "伊妹儿": ["yīmèir", "e-mail"], "会议厅": ["huìyìtīng", "phòng hội nghị"], "保证": ["bǎozhèng", "đảm bảo"], "修": ["xiū", "sửa chữa"], "倍": ["bèi", "gấp, lần"], "倒": ["dào", "rót, đổ"], "倒霉": ["dǎo méi", "xui xẻo"], "光": ["guāng", "chỉ, chỉ có"], "公分": ["gōngfēn", "xăng-ti-mét"], "关": ["guān", "đóng, tắt"], "冷": ["lěng", "lạnh"], "出": ["chū", "ra"], "出去": ["chūqù", "đi ra ngoài"], "分钟": ["fēnzhōng", "phút"], "别": ["bié", "đừng"], "别提了": ["bié tí le", "đừng nhắc nữa"], "到": ["dào", "đến"], "前天": ["qiántiān", "hôm kia"], "前边": ["qiánbian", "phía trước"], "副": ["fù", "bộ, cặp (lượng từ)"], "努力": ["nǔlì", "cố gắng"], "北边": ["běibian", "phía bắc"], "南边": ["nánbian", "phía nam"], "却": ["què", "nhưng lại"], "厅": ["tīng", "sảnh, phòng lớn"], "原因": ["yuányīn", "nguyên nhân"], "去年": ["qùnián", "năm ngoái"], "又……又……": ["yòu…yòu…", "vừa… vừa…"], "变": ["biàn", "thay đổi, biến"], "可": ["kě", "nhưng, vốn là (phó từ nhấn mạnh)"], "可是": ["kěshì", "nhưng"], "可能": ["kěnéng", "có thể, khả năng"], "右": ["yòu", "phải"], "右边": ["yòubian", "bên phải"], "号": ["hào", "ngày (mùng…)"], "各": ["gè", "mỗi, các"], "各种各样": ["gèzhǒng gèyàng", "đủ loại"], "后": ["hòu", "sau"], "后天": ["hòutiān", "ngày kia"], "后年": ["hòunián", "năm kia sau (năm sau nữa)"], "后边": ["hòubian", "phía sau"], "向": ["xiàng", "hướng về, với"], "呀": ["ya", "à, nhé (trợ từ ngữ khí)"], "周末": ["zhōumò", "cuối tuần"], "哎": ["āi", "này, ồ"], "哎呀": ["āiyā", "ôi chao"], "哪里": ["nǎlǐ", "đâu, ở đâu"], "哭笑不得": ["kū xiào bù dé", "dở khóc dở cười"], "啦": ["la", "nhé, rồi (trợ từ)"], "喂": ["wèi", "a lô"], "喜": ["xǐ", "vui, hỷ"], "喜欢": ["xǐhuan", "thích"], "嘛": ["ma", "mà (trợ từ ngữ khí)"], "因为": ["yīnwèi", "bởi vì"], "团": ["tuán", "đoàn"], "图书": ["túshū", "sách (nói chung)"], "图书城": ["túshūchéng", "phố sách, thành phố sách"], "在": ["zài", "đang, ở, tại"], "地": ["de", "một cách (trợ từ trạng ngữ)"], "地上": ["dìshang", "trên mặt đất"], "城市": ["chéngshì", "thành phố"], "墙": ["qiáng", "tường"], "夏天": ["xiàtiān", "mùa hè"], "多": ["duō", "bao nhiêu; hơn"], "多大": ["duō dà", "bao nhiêu tuổi"], "多的是": ["duō de shì", "nhiều lắm, vô khối"], "大便": ["dàbiàn", "đại tiện"], "天气": ["tiānqì", "thời tiết"], "头": ["tóu", "đầu"], "好": ["hǎo", "dễ, tốt (好+V: dễ…)"], "好听": ["hǎotīng", "hay, nghe hay"], "学期": ["xuéqī", "học kỳ"], "客人": ["kèren", "khách"], "家乡": ["jiāxiāng", "quê hương"], "小伙子": ["xiǎohuǒzi", "chàng trai"], "小便": ["xiǎobiàn", "tiểu tiện"], "就": ["jiù", "thì, ngay, liền"], "层": ["céng", "tầng"], "屋子": ["wūzi", "gian nhà, căn phòng"], "山": ["shān", "núi"], "岁": ["suì", "tuổi"], "左": ["zuǒ", "trái"], "左右": ["zuǒyòu", "khoảng, trên dưới"], "左边": ["zuǒbian", "bên trái"], "差一点儿": ["chà yìdiǎnr", "suýt nữa"], "帅": ["shuài", "đẹp trai, phong độ"], "师傅": ["shīfu", "sư phụ, bác (tài xế, thợ)"], "帮": ["bāng", "giúp"], "常常": ["chángcháng", "thường xuyên"], "干": ["gàn", "làm"], "干什么": ["gàn shénme", "làm gì"], "年": ["nián", "năm"], "开": ["kāi", "mở, bật"], "引起": ["yǐnqǐ", "gây ra, dẫn đến"], "忘": ["wàng", "quên"], "快乐": ["kuàilè", "vui vẻ"], "忽然": ["hūrán", "đột nhiên"], "想": ["xiǎng", "muốn, nghĩ"], "慢": ["màn", "chậm"], "戴": ["dài", "đeo, đội"], "所以": ["suǒyǐ", "cho nên"], "扎针": ["zhā zhēn", "châm kim"], "打电话": ["dǎ diànhuà", "gọi điện thoại"], "扛": ["káng", "vác"], "报": ["bào", "báo"], "报纸": ["bàozhǐ", "báo chí"], "抽": ["chōu", "rút"], "拍": ["pāi", "chụp, quay (phim)"], "拔": ["bá", "rút"], "拿": ["ná", "cầm, lấy"], "挂": ["guà", "treo"], "挑": ["tiāo", "chọn"], "挤": ["jǐ", "chen chúc, đông"], "挺": ["tǐng", "khá, rất"], "提": ["tí", "xách, mang"], "插": ["chā", "cắm"], "摄像机": ["shèxiàngjī", "máy quay phim"], "摆": ["bǎi", "bày, sắp xếp"], "摔": ["shuāi", "ngã, làm rơi vỡ"], "摔跤": ["shuāi jiāo", "ngã"], "摸": ["mō", "sờ, bắt (mạch)"], "收": ["shōu", "nhận"], "收发": ["shōufā", "nhận và gửi"], "放大": ["fàngdà", "phóng to"], "整": ["zhěng", "nguyên, cả"], "新娘": ["xīnniáng", "cô dâu"], "新郎": ["xīnláng", "chú rể"], "早": ["zǎo", "sớm"], "时候": ["shíhou", "lúc, khi"], "时间": ["shíjiān", "thời gian"], "明年": ["míngnián", "sang năm"], "春天": ["chūntiān", "mùa xuân"], "晚": ["wǎn", "muộn"], "晚上": ["wǎnshang", "buổi tối"], "暂停": ["zàntíng", "tạm ngừng"], "曲": ["qǔ", "bản nhạc, khúc"], "最": ["zuì", "nhất"], "月": ["yuè", "tháng"], "有": ["yǒu", "có"], "条": ["tiáo", "lượng từ (dải, con)"], "来": ["lái", "đến"], "样": ["yàng", "kiểu, loại"], "棉袄": ["mián'ǎo", "áo bông"], "棒": ["bàng", "giỏi, cừ"], "楼梯": ["lóutī", "cầu thang"], "正": ["zhèng", "đang (chỉ thời điểm)"], "正在": ["zhèngzài", "đang"], "步": ["bù", "bước"], "母亲": ["mǔqin", "mẹ"], "汉英": ["Hàn-Yīng", "Hán–Anh"], "没有": ["méiyǒu", "không có"], "油画": ["yóuhuà", "tranh sơn dầu"], "洗": ["xǐ", "rửa, giặt, tráng (ảnh)"], "浇": ["jiāo", "tưới"], "漂亮": ["piàoliang", "đẹp"], "灯": ["dēng", "đèn"], "灯笼": ["dēnglong", "lồng đèn"], "点钟": ["diǎn zhōng", "giờ (chỉ giờ)"], "热": ["rè", "nóng"], "热情": ["rèqíng", "nhiệt tình"], "照": ["zhào", "chiếu, chụp"], "照相": ["zhào xiàng", "chụp ảnh"], "爱": ["ài", "yêu, thích"], "父亲": ["fùqin", "cha"], "牛肉": ["niúròu", "thịt bò"], "甜": ["tián", "ngọt"], "生病": ["shēng bìng", "bị bệnh, ốm"], "用": ["yòng", "dùng"], "电影": ["diànyǐng", "phim"], "电梯": ["diàntī", "thang máy"], "电视": ["diànshì", "ti vi"], "电视剧": ["diànshìjù", "phim truyền hình"], "病": ["bìng", "bệnh"], "盘": ["pán", "đĩa, khay"], "看": ["kàn", "xem, nhìn"], "眼镜": ["yǎnjìng", "kính mắt"], "着": ["zháo", "được, thấy (kết quả: 找着)"], "着呢": ["zhene", "… lắm (trợ từ nhấn mạnh)"], "碰": ["pèng", "đụng, va"], "祝": ["zhù", "chúc"], "秋天": ["qiūtiān", "mùa thu"], "第": ["dì", "thứ (số thứ tự)"], "算": ["suàn", "coi là, tính"], "米": ["mǐ", "mét"], "糖": ["táng", "đường, kẹo"], "累": ["lèi", "mệt"], "纸": ["zhǐ", "giấy"], "纸箱": ["zhǐxiāng", "thùng giấy"], "细": ["xì", "nhỏ, mảnh, mịn"], "结婚": ["jié hūn", "kết hôn"], "维修": ["wéixiū", "sửa chữa, bảo trì"], "综合": ["zònghé", "tổng hợp"], "网": ["wǎng", "mạng"], "老外": ["lǎowài", "người nước ngoài (khẩu ngữ)"], "能": ["néng", "có thể"], "脉": ["mài", "mạch"], "营业": ["yíngyè", "kinh doanh"], "虽然": ["suīrán", "mặc dù"], "行": ["xíng", "được"], "表": ["biǎo", "đồng hồ"], "西服": ["xīfú", "âu phục"], "西边": ["xībian", "phía tây"], "见": ["jiàn", "thấy (kết quả: 看见)"], "规则": ["guīzé", "quy tắc"], "记": ["jì", "nhớ, ghi"], "讲话": ["jiǎng huà", "nói chuyện, phát biểu"], "该": ["gāi", "nên, phải, đến lượt"], "课": ["kè", "bài học, môn học"], "走": ["zǒu", "đi"], "赶快": ["gǎnkuài", "mau, nhanh lên"], "起": ["qǐ", "lượng từ (vụ, lần)"], "起来": ["qǐlái", "lên (hướng), bắt đầu"], "足球": ["zúqiú", "bóng đá"], "跑": ["pǎo", "chạy"], "跟": ["gēn", "cùng, với"], "路": ["lù", "đường"], "辞职": ["cí zhí", "từ chức"], "过": ["guo", "đã từng (trợ từ động thái)"], "还是": ["háishi", "hay là"], "这么": ["zhème", "như thế này"], "这里": ["zhèlǐ", "ở đây"], "进去": ["jìnqù", "đi vào"], "通知": ["tōngzhī", "thông báo"], "造成": ["zàochéng", "gây ra"], "道": ["dào", "lượng từ (câu hỏi)"], "遵守": ["zūnshǒu", "tuân thủ"], "那样": ["nàyàng", "như thế kia"], "那里": ["nàlǐ", "ở kia"], "里边": ["lǐbian", "bên trong"], "钟头": ["zhōngtóu", "tiếng đồng hồ"], "错": ["cuò", "sai"], "门": ["mén", "cửa"], "闭": ["bì", "nhắm, đóng"], "问题": ["wèntí", "vấn đề, câu hỏi"], "除了……以外": ["chúle…yǐwài", "ngoài… ra"], "雪": ["xuě", "tuyết"], "青年": ["qīngnián", "thanh niên"], "音乐": ["yīnyuè", "âm nhạc"], "音像": ["yīnxiàng", "âm thanh và hình ảnh"], "领带": ["lǐngdài", "cà vạt"], "风": ["fēng", "gió"], "飞": ["fēi", "bay"], "饭馆": ["fànguǎn", "tiệm cơm, nhà hàng"], "高": ["gāo", "cao"], "高兴": ["gāoxìng", "vui"], "麦克风": ["màikèfēng", "micro"]}
+};
+
+// ============================================================
+// GIÁO TRÌNH (Hán 2 / Hán 3) — map vào các buổi học
+// ============================================================
+let _tbBook='han2', _tbLesson=null, _tbMode='all';
+let _tbVocabMap=null;
+function _tbMap(){
+  if(!_tbVocabMap){_tbVocabMap={};VOCAB.forEach(w=>{if(!_tbVocabMap[w.hanzi])_tbVocabMap[w.hanzi]=w;});}
+  return _tbVocabMap;
+}
+function _tbWords(les){
+  const M=_tbMap();
+  return les.w.split(' ').map(z=>{
+    const v=M[z];
+    if(v)return {zh:z,v};
+    const g=TEXTBOOK.gloss[z]||['',''];
+    return {zh:z,pin:g[0],vn:g[1]};
+  });
+}
+function _tbStats(les){
+  const ws=_tbWords(les);
+  const done=ws.filter(x=>x.v).length;
+  const kn=ws.filter(x=>x.v&&isKnown(x.v.id)).length;
+  return {total:ws.length,done,kn};
+}
+function renderTextbook(){
+  const books=TEXTBOOK.books;
+  const list=TEXTBOOK.lessons.filter(l=>l.b===_tbBook);
+  document.getElementById('tbDetail').style.display='none';
+  const el=document.getElementById('tbList');
+  el.style.display='';
+  el.innerHTML=`
+    <div class="tb-books">${books.map(b=>`<button class="tb-book-btn${b.id===_tbBook?' active':''}" onclick="tbSetBook('${b.id}')"><b>📘 ${b.name}</b><span>${b.sub}</span></button>`).join('')}</div>
+    <div class="tb-note">Từ vựng và ngữ pháp trong giáo trình được đối chiếu tự động với các buổi học trong app. <b>Đã học</b> = từ đó đã nằm trong một buổi (bấm nhãn “Buổi N” để mở buổi đó). <b>Chưa học</b> = giáo trình có nhưng các buổi chưa dạy (thường là từ HSK1 cơ bản hoặc HSK3+). Bảng tự cập nhật khi bạn thêm buổi mới.</div>
+    <div class="tb-grid">${list.map(l=>{
+      const st=_tbStats(l);const p=Math.round(st.done*100/st.total);
+      return `<div class="tb-card" onclick="tbOpen('${l.b}',${l.n})">
+        <div class="tb-card-num">Bài ${l.n}</div>
+        <div class="tb-card-zh">${l.zh}</div>
+        <div class="tb-card-vn">${l.vn}</div>
+        <div class="tb-bar"><i style="width:${p}%"></i></div>
+        <div class="tb-stat"><span>${st.done}/${st.total} từ đã học (${p}%)</span><span>${st.kn} đã thuộc</span></div>
+      </div>`;}).join('')}</div>`;
+}
+function tbSetBook(id){_tbBook=id;_tbLesson=null;renderTextbook();}
+function tbOpen(b,n){
+  _tbBook=b;_tbLesson=n;_tbMode='all';tbRenderDetail();
+  document.getElementById('tab-textbook').scrollIntoView({block:'start'});
+}
+function tbBack(){_tbLesson=null;renderTextbook();}
+function tbMode(m){_tbMode=m;tbRenderDetail();}
+function tbRenderDetail(){
+  const les=TEXTBOOK.lessons.find(l=>l.b===_tbBook&&l.n===_tbLesson);
+  if(!les)return;
+  document.getElementById('tbList').style.display='none';
+  const el=document.getElementById('tbDetail');el.style.display='';
+  const ws=_tbWords(les), st=_tbStats(les);
+  const bk=TEXTBOOK.books.find(b=>b.id===les.b);
+  const shown=ws.filter(x=>_tbMode==='all'||(_tbMode==='done'&&x.v)||(_tbMode==='todo'&&!x.v));
+  const bsSet=[...new Set(ws.filter(x=>x.v).map(x=>x.v.bai))].sort((a,b)=>a-b);
+  const gram=les.g.map(g=>{
+    const idx=g.k?GRAMMAR.findIndex(x=>x.title.includes(g.k)):-1;
+    return `<div class="tb-gi"><span>${g.t}</span>${idx>=0?`<a onclick="tbGoGrammar(${idx})">Xem trong tab Ngữ Pháp →</a>`:''}</div>`;
+  }).join('');
+  const esc=t=>String(t||'').replace(/"/g,'&quot;');
+  el.innerHTML=`
+    <button class="tb-back" onclick="tbBack()">← ${bk.name}</button>
+    <h2 class="tb-h">Bài ${les.n} · ${les.zh}</h2>
+    <div class="tb-hv">${les.vn}</div>
+    <div class="tb-stat" style="font-size:.85rem"><span><b>${st.done}/${st.total}</b> từ đã học trong app · <b>${st.kn}</b> đã thuộc</span><span>${bsSet.length?'Buổi: '+bsSet.join(', '):''}</span></div>
+    <div class="tb-bar"><i style="width:${Math.round(st.done*100/st.total)}%"></i></div>
+    <div class="tb-sec">📖 Ngữ pháp trong bài</div>
+    <div class="tb-gram">${gram}</div>
+    <div class="tb-sec">📚 Từ mới (${shown.length}/${ws.length})</div>
+    <div class="tb-filter">
+      <button class="badge-btn${_tbMode==='all'?' active':''}" onclick="tbMode('all')">Tất cả (${ws.length})</button>
+      <button class="badge-btn${_tbMode==='done'?' active':''}" onclick="tbMode('done')">✓ Đã học (${st.done})</button>
+      <button class="badge-btn${_tbMode==='todo'?' active':''}" onclick="tbMode('todo')" style="border-color:#E67E22;color:#E67E22">○ Chưa học (${ws.length-st.done})</button>
+    </div>
+    <div class="tb-words">${shown.map(x=>{
+      if(x.v){
+        const v=x.v;
+        return `<div class="tb-w done"><span class="tb-w-zh" data-zh="${x.zh}" data-pin="${esc(v.pinyin)}" data-hv="${esc(v.hanviet)}" data-vn="${esc(v.meaning)}" onclick="showWordPopup(event,this)">${x.zh}</span>
+          <div class="tb-w-mid"><div class="tb-w-pin">${v.pinyin}${isKnown(v.id)?' <span class="tb-w-k">✓ thuộc</span>':''}</div><div class="tb-w-vn">${v.meaning}</div></div>
+          <span class="tb-w-tag done" onclick="tbGoBuoi(${v.bai})">Buổi ${v.bai}</span></div>`;
+      }
+      return `<div class="tb-w todo"><span class="tb-w-zh" data-zh="${x.zh}" data-pin="${esc(x.pin)}" data-hv="" data-vn="${esc(x.vn)}" onclick="showWordPopup(event,this)">${x.zh}</span>
+          <div class="tb-w-mid"><div class="tb-w-pin">${x.pin}</div><div class="tb-w-vn">${x.vn}</div></div>
+          <span class="tb-w-tag todo">chưa học</span></div>`;
+    }).join('')}</div>`;
+}
+function tbGoBuoi(n){
+  switchTab('vocab',document.querySelector('.tab-btn[data-tab="vocab"]'));
+  filterBai(n);
+  window.scrollTo({top:0});
+}
+function tbGoGrammar(i){
+  if(i<0)return;
+  switchTab('grammar',document.querySelector('.tab-btn[data-tab="grammar"]'));
+  const c=document.getElementById('gc-'+i);
+  if(c){if(!c.classList.contains('open'))toggleGrammar(i);c.scrollIntoView({block:'center'});}
+}
 
 let _readingArticleId = null;
 function readingCardHtml(p){
